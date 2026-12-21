@@ -162,8 +162,8 @@ class _ShellState extends State<Shell> {
         child: index == 0 ? const HomeBody() : const ReportsBody(),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: P.teal,
-        foregroundColor: const Color(0xFF06101C),
+        backgroundColor: P.copper,
+        foregroundColor: Colors.white,
         onPressed: () => Navigator.of(context).pushNamed('/add'),
         icon: const Icon(Icons.add_rounded),
         label: const Text('إضافة مصروف', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -171,7 +171,7 @@ class _ShellState extends State<Shell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         backgroundColor: P.panel,
-        indicatorColor: P.teal.withValues(alpha: 0.18),
+        indicatorColor: P.wash,
         onDestinationSelected: (i) => setState(() => index = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_rounded), label: 'الرئيسية'),
@@ -210,12 +210,9 @@ class HomeBody extends StatelessWidget {
                 Container(
                   width: 46,
                   height: 46,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(colors: [P.teal, P.purple]),
-                  ),
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: P.copper),
                   alignment: Alignment.center,
-                  child: const Text('إ', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF06101C))),
+                  child: const Text('إ', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
               ],
             ),
@@ -230,17 +227,17 @@ class HomeBody extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            SizedBox(
-              height: 92,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: kCats.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, i) {
+            GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.45,
+              children: List.generate(kCats.length, (i) {
                   final c = kCats[i];
                   final amount = s.byCat[c.name] ?? 0;
                   return Container(
-                    width: 96,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: P.panel,
@@ -257,8 +254,7 @@ class HomeBody extends StatelessWidget {
                       ],
                     ),
                   );
-                },
-              ),
+                }),
             ),
             const SizedBox(height: 20),
             const Text('آخر المصروفات', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
@@ -315,12 +311,12 @@ class BudgetCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          colors: [P.teal.withValues(alpha: 0.20), P.purple.withValues(alpha: 0.16)],
+        gradient: const LinearGradient(
+          colors: [P.wash, P.card],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
-        border: Border.all(color: P.teal.withValues(alpha: 0.35)),
+        border: Border.all(color: P.line2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,8 +327,8 @@ class BudgetCard extends StatelessWidget {
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(color: P.bg.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(99)),
-                child: Text('$pct% مستخدم', style: const TextStyle(fontSize: 11, color: P.text)),
+                decoration: BoxDecoration(color: P.card, borderRadius: BorderRadius.circular(99), border: Border.all(color: P.line)),
+                child: Text('$pct% مستخدم', style: const TextStyle(fontSize: 11, color: P.muted)),
               ),
             ],
           ),
@@ -346,7 +342,7 @@ class BudgetCard extends StatelessWidget {
               value: store.ratio,
               minHeight: 9,
               backgroundColor: P.bg.withValues(alpha: 0.55),
-              valueColor: AlwaysStoppedAnimation<Color>(store.ratio > 0.85 ? P.pink : P.teal),
+              valueColor: AlwaysStoppedAnimation<Color>(store.ratio > 0.85 ? P.pink : P.copper),
             ),
           ),
           const SizedBox(height: 14),
@@ -569,8 +565,8 @@ class _AddScreenState extends State<AddScreen> {
             height: 52,
             child: FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: P.teal,
-                foregroundColor: const Color(0xFF06101C),
+                backgroundColor: P.copper,
+                foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: _save,
