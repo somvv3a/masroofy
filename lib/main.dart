@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'backend.dart';
 import 'theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Backend.init();
   await Store.instance.load();
   runApp(const MasroofyApp());
 }
@@ -58,15 +60,14 @@ class Store extends ChangeNotifier {
   bool ready = false;
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('expenses_v1');
-    if (raw != null && raw.isNotEmpty) {
-      final List list = jsonDecode(raw) as List;
+    final data = await Backend.load('masroofy');
+    if (data != null) {
+      final list = (data['expenses'] as List?) ?? [];
       items
         ..clear()
         ..addAll(list.map((e) => Expense.fromJson(e as Map<String, dynamic>)));
+      budget = (data['budget'] as num?)?.toDouble() ?? 6000;
     }
-    budget = prefs.getDouble('budget_v1') ?? 6000;
     if (items.isEmpty) {
       _seed();
       await _save();
@@ -92,9 +93,10 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('expenses_v1', jsonEncode(items.map((e) => e.toJson()).toList()));
-    await prefs.setDouble('budget_v1', budget);
+    await Backend.save('masroofy', {
+      'expenses': items.map((e) => e.toJson()).toList(),
+      'budget': budget,
+    });
   }
 
   double get spent => items.fold(0.0, (s, e) => s + e.amount);
@@ -132,9 +134,8 @@ class MasroofyApp extends StatelessWidget {
       title: 'مصاريفي',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(P.teal),
-      initialRoute: '/',
+      home: AuthGate(appName: 'مصاريفي', builder: (_) => const Shell(tab: 0)),
       routes: {
-        '/': (_) => const Shell(tab: 0),
         '/reports': (_) => const Shell(tab: 1),
         '/add': (_) => const AddScreen(),
       },
